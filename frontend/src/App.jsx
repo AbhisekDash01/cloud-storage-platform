@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
 
-const API = "";
+const API = import.meta.env.VITE_API_BASE_URL || "";
 
 async function request(path, options) {
   const response = await fetch(`${API}${path}`, options);
