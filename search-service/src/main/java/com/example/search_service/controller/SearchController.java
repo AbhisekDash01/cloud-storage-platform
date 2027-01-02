@@ -1,6 +1,5 @@
 package com.example.search_service.controller;
 
-
 import com.example.search_service.client.FileSearchClient;
 import com.example.search_service.client.FolderSearchClient;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,45 +22,41 @@ public class SearchController {
     @Autowired
     private FolderSearchClient folderSearchClient;
 
-
-
-    //enter file name
     @GetMapping
-    public Map<String,Object> search(@RequestParam String query)
-    {
-        List<Map<String,Object>> allFiles=fileSearchClient.getAllFiles();
-        List<Map<String,Object>> allFolders=folderSearchClient.getAllFolders();
+    public Map<String,Object> search(@RequestParam String query) {
+        List<Map<String,Object>> allFiles = fileSearchClient.getAllFiles();
+        List<Map<String,Object>> allFolders = folderSearchClient.getAllFolders();
 
-        List<Map<String,Object> > fileResult=allFiles.stream()
-                .filter(f->f.get("name").toString().toLowerCase().contains(query.toLowerCase()))
+        List<Map<String,Object>> fileResult = allFiles.stream()
+                .filter(f -> matchesName(f, query))
                 .toList();
 
-        List<Map<String,Object> > folderResult=allFolders.stream()
-                .filter(f->f.get("name").toString().toLowerCase().contains(query.toLowerCase()))
+        List<Map<String,Object>> folderResult = allFolders.stream()
+                .filter(f -> matchesName(f, query))
                 .toList();
 
-        Map<String,Object> res=new HashMap<>();
-        res.put("files",fileResult);
-        res.put("folders",folderResult);
-        return  res;
+        Map<String,Object> res = new HashMap<>();
+        res.put("files", fileResult);
+        res.put("folders", folderResult);
+        return res;
     }
 
     @GetMapping("/files")
-    public List<Map<String,Object>> searchFiles(@RequestParam String query)
-    {
-        List<Map<String,Object>> allFiles=fileSearchClient.getAllFiles();
-
-        return allFiles.stream()
-                .filter(f->f.get("name").toString().toLowerCase().contains(query.toLowerCase()))
+    public List<Map<String,Object>> searchFiles(@RequestParam String query) {
+        return fileSearchClient.getAllFiles().stream()
+                .filter(f -> matchesName(f, query))
                 .toList();
     }
 
     @GetMapping("/folders")
-    public List<Map<String,Object>> searchFolders(@RequestParam String query)
-    {
-        List<Map<String,Object>> allFolders=folderSearchClient.getAllFolders();
-        return allFolders.stream()
-                .filter(f->f.get("name").toString().toLowerCase().contains(query.toLowerCase()))
+    public List<Map<String,Object>> searchFolders(@RequestParam String query) {
+        return folderSearchClient.getAllFolders().stream()
+                .filter(f -> matchesName(f, query))
                 .toList();
+    }
+
+    private boolean matchesName(Map<String,Object> item, String query) {
+        Object name = item.get("name");
+        return name != null && name.toString().toLowerCase().contains(query.toLowerCase());
     }
 }
